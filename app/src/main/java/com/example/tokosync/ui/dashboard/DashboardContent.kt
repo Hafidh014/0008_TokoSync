@@ -64,3 +64,8 @@ fun DashboardStatistics(data: Dashboard) {
     }
 }
 
+/**
+ * Wrapper sederhana untuk menampilkan satu kartu statistik berdasarkan label dan nilai string.
+ */
+@Composable
+fun StatisticRow(label: String, value: String) { StatCard(label, value) }
