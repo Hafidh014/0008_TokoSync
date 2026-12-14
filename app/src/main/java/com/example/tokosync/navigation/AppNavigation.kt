@@ -39,3 +39,101 @@ fun AppNavigation(authViewModel: AuthViewModel = viewModel()) {
     MainNavigation(onLogout = authViewModel::logout)
 }
 
+/**
+ * Mengatur kerangka halaman utama setelah login: Bottom Bar, menu "Lainnya", dan NavHost.
+ */
+@Composable
+private fun MainNavigation(onLogout: () -> Unit) {
+    // Controller utama untuk berpindah rute dan mengelola back stack
+    val navController = rememberNavController()
+
+    // Mengontrol apakah DropdownMenu pada tombol "Lainnya" sedang terbuka atau tertutup
+    var moreExpanded by remember { mutableStateOf(false) }
+
+    // Mengambil entry back stack aktif agar route saat ini selalu sinkron dengan layar
+    val backStack by navController.currentBackStackEntryAsState()
+    val current = backStack?.destination?.route ?: Route.Dashboard
+
+    // Helper navigasi agar tidak membuat duplikat halaman di atas stack dan memulihkan state rute
+    fun go(route: String) {
+        navController.navigate(route) { launchSingleTop = true; restoreState = true }
+    }
+
+    Scaffold(bottomBar = {
+        NavigationBar {
+            // Item 1: Beranda (Dashboard)
+            NavigationBarItem(
+                selected = current == Route.Dashboard,
+                onClick = { go(Route.Dashboard) },
+                icon = { Icon(Icons.Outlined.Home, null) },
+                label = { Text("Beranda", maxLines = 1) })
+
+            // Item 2: Manajemen Produk
+            NavigationBarItem(
+                selected = current == Route.Products,
+                onClick = { go(Route.Products) },
+                icon = { Icon(Icons.Outlined.Inventory2, null) },
+                label = { Text("Produk", maxLines = 1) })
+
+            // Item 3: Kasir / Penjualan (Sales)
+            NavigationBarItem(
+                selected = current == Route.Sales,
+                onClick = { go(Route.Sales) },
+                icon = { Icon(Icons.Outlined.PointOfSale, null) },
+                label = { Text("Kasir", maxLines = 1) })
+
+            // Item 4: Transaksi Pembelian / Stok Masuk (Purchases)
+            NavigationBarItem(
+                selected = current == Route.Purchases,
+                onClick = { go(Route.Purchases) },
+                icon = { Icon(Icons.Outlined.ReceiptLong, null) },
+                label = { Text("Transaksi", maxLines = 1) })
+
+            // Item 5: Menu tambahan ("Lainnya") yang menampung rute sekunder
+            NavigationBarItem(
+                // Tetap terlihat aktif jika pengguna sedang berada di salah satu rute menu "Lainnya"
+                selected = current in setOf(
+                    Route.Categories,
+                    Route.Suppliers,
+                    Route.Reports,
+                    Route.Profile
+                ),
+                onClick = { moreExpanded = true },
+                icon = { Icon(Icons.Outlined.MoreHoriz, null) },
+                label = { Text("Lainnya", maxLines = 1) })
+        }
+
+        // Daftar pilihan menu lanjutan yang muncul saat tombol "Lainnya" ditekan
+        DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
+            listOf(
+                Route.Categories to R.string.categories,
+                Route.Suppliers to R.string.suppliers,
+                Route.Reports to R.string.reports,
+                Route.Profile to R.string.profile
+            ).forEach { (route, label) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    onClick = { moreExpanded = false; go(route) })
+            }
+        }
+    }) { padding ->
+        // Wadah konten layar yang berpindah sesuai rute aktif; padding mencegah konten tertutup bottomBar
+        NavHost(
+            navController,
+            startDestination = Route.Dashboard,
+            modifier = Modifier.padding(padding)
+        ) {
+            // viewModel() otomatis membuat/mengambil instance ViewModel sesuai scope NavBackStackEntry
+            composable(Route.Dashboard) { DashboardContent(viewModel()) }
+            composable(Route.Products) { ProductScreen(viewModel(), viewModel()) }
+            composable(Route.Categories) { CategoryContent(viewModel()) }
+            composable(Route.Suppliers) { SupplierScreen(viewModel()) }
+            composable(Route.Purchases) { PurchaseScreen(viewModel(), viewModel(), viewModel()) }
+            composable(Route.Sales) { SaleScreen(viewModel(), viewModel()) }
+            composable(Route.Reports) { ReportScreen(viewModel()) }
+            composable(Route.Profile) { ProfileScreen(viewModel(), onLogout) }
+        }
+    }
+}
+
+
