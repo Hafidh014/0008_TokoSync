@@ -137,3 +137,14 @@ private fun MainNavigation(onLogout: () -> Unit) {
 }
 
 
+// Kumpulan konstanta string rute agar penamaan rute konsisten dan bebas typo
+private object Route {
+    const val Dashboard = "dashboard"
+    const val Products = "products"
+    const val Categories = "categories"
+    const val Suppliers = "suppliers"
+    const val Purchases = "purchases"
+    const val Sales = "sales"
+    const val Reports = "reports"
+    const val Profile = "profile"
+}
