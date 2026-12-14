@@ -33,5 +33,28 @@ fun ProductFormDialog(
     onDismiss: () -> Unit,
     onSave: (Int?, String, String, String, String, String, android.net.Uri?) -> Unit
 ) {
+    // Menyimpan ID kategori terpilih dalam bentuk String; terisi otomatis saat mode edit produk
+    var categoryId by remember(product) {
+        mutableStateOf(
+            product?.category_id?.toString().orEmpty()
+        )
+    }
+
+    // Mengontrol apakah menu dropdown pilihan kategori sedang terbuka atau tertutup
+    var categoryMenu by remember { mutableStateOf(false) }
+
+    // State input nama produk, harga beli, harga jual, dan stok; diperbarui saat objek product berubah
+    var name by remember(product) { mutableStateOf(product?.nama_produk.orEmpty()) }
+    var purchasePrice by remember(product) { mutableStateOf(product?.harga_beli.orEmpty()) }
+    var sellingPrice by remember(product) { mutableStateOf(product?.harga_jual.orEmpty()) }
+    var stock by remember(product) { mutableStateOf(product?.stok?.toString().orEmpty()) }
+
+    // Menyimpan URI foto produk yang dipilih dari galeri; rememberSaveable menjaga nilai saat konfigurasi berubah
+    var selectedPhotoUri by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
+
+    // Launcher Activity Result untuk membuka pemilih file/gambar dan menyimpan hasil URI ke selectedPhotoUri
+    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { selectedPhotoUri = it }
 
 }
