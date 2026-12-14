@@ -225,3 +225,12 @@ private fun ProductItem(product: Product, onDelete: () -> Unit, onEdit: () -> Un
     }
 }
 
+/**
+ * Menentukan label status stok berdasarkan ambang batas jumlah stok produk.
+ */
+@Composable
+private fun stockStatus(stock: Int): String = when {
+    stock <= 0 -> stringResource(R.string.stock_empty); stock <= 5 -> stringResource(R.string.stock_low); else -> stringResource(
+        R.string.stock_available
+    )
+}
