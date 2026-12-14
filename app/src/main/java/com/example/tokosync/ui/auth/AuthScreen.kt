@@ -31,4 +31,32 @@ fun AuthScreen(viewModel: AuthViewModel) {
         }
     }
 
+    // Wadah utama penuh layar untuk menengahkan konten autentikasi
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // Menampilkan RegisterScreen saat showRegister bernilai true, atau LoginScreen beserta pesan sukses bila false
+        if (showRegister) RegisterScreen(state.isLoading, state.errorMessage, viewModel::register)
+        else Column(Modifier.fillMaxSize()) {
+            // Banner informasi registrasi berhasil hanya muncul jika registrationSuccess bernilai true
+            if (registrationSuccess) Surface(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(
+                    stringResource(R.string.registration_success),
+                    Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+            // Layar login; callback terakhir mereset banner sukses dan membuka form registrasi
+            LoginScreen(
+                state.isLoading,
+                state.errorMessage,
+                viewModel::login
+            ) { registrationSuccess = false; showRegister = true }
+        }
+    }
 }
