@@ -36,3 +36,31 @@ fun DashboardContent(viewModel: DashboardViewModel) {
         else -> ErrorState(state.errorMessage ?: stringResource(R.string.dashboard_error), viewModel::loadDashboard)
     }
 }
+
+/**
+ * Menampilkan ringkasan statistik toko dalam bentuk grid 2 kolom.
+ */
+@Composable
+fun DashboardStatistics(data: Dashboard) {
+    // Grid 2 kolom dengan padding luar 16.dp, padding bawah tambahan 16.dp, serta jarak antar kartu 12.dp
+    LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxSize().padding(16.dp), contentPadding = PaddingValues(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Kartu statistik jumlah total produk
+        item { StatCard(stringResource(R.string.total_products), data.total_produk.formatNumber()) }
+
+        // Kartu statistik jumlah total kategori
+        item { StatCard(stringResource(R.string.total_categories), data.total_kategori.formatNumber()) }
+
+        // Kartu statistik jumlah total stok barang
+        item { StatCard(stringResource(R.string.total_stock), data.total_stok.formatNumber()) }
+
+        // Kartu statistik jumlah transaksi penjualan
+        item { StatCard(stringResource(R.string.total_sales), data.total_penjualan.formatNumber()) }
+
+        // Kartu statistik jumlah transaksi pembelian/restok
+        item { StatCard(stringResource(R.string.total_purchases), data.total_pembelian.formatNumber()) }
+
+        // Kartu statistik pendapatan yang diformat ke mata uang Rupiah
+        item { StatCard(stringResource(R.string.revenue), data.pendapatan.formatRupiah(), Modifier.fillMaxWidth()) }
+    }
+}
+
