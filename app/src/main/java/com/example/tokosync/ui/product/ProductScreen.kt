@@ -145,3 +145,83 @@ fun ProductScreen(viewModel: ProductViewModel, categoryViewModel: CategoryViewMo
             { deleteProductId = null })
     }
 }
+
+/**
+ * Komponen kartu untuk menampilkan informasi ringkas satu produk beserta tombol edit dan hapus.
+ */
+@Composable
+private fun ProductItem(product: Product, onDelete: () -> Unit, onEdit: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Memuat foto produk dari URL penuh atau menggabungkannya dengan base URL server lokal jika berupa path relatif
+            if (!product.foto.isNullOrBlank()) AsyncImage(
+                model = if (product.foto.startsWith("http")) product.foto else "http://10.69.5.156:3000${product.foto}",
+                contentDescription = stringResource(R.string.product_photo_description),
+                modifier = Modifier.size(88.dp),
+                contentScale = ContentScale.Crop
+            )
+            // Placeholder kotak saat produk belum memiliki foto
+            else Surface(
+                Modifier.size(88.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(10.dp)
+            ) { Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text(stringResource(R.string.no_photo)) } }
+
+            // Kolom detail informasi produk di bagian tengah kartu
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // Nama produk
+                Text(product.nama_produk, style = MaterialTheme.typography.titleMedium)
+
+                // Informasi jumlah stok produk
+                Text(
+                    stringResource(R.string.stock_label, product.stok),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                // Badge status ketersediaan stok (kosong, menipis, atau tersedia)
+                AssistChip(
+                    onClick = {},
+                    enabled = false,
+                    label = { Text(stockStatus(product.stok)) })
+
+                // Mengonversi harga_jual ke Double dan memformatnya sebagai Rupiah jika valid
+                product.harga_jual.toDoubleOrNull()?.let {
+                    Text(
+                        it.formatRupiah(),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            // Kolom tombol aksi edit dan hapus di sisi kanan kartu
+            Column {
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        Icons.Outlined.Edit,
+                        stringResource(R.string.edit_product)
+                    )
+                }; IconButton(onClick = onDelete) {
+                Icon(
+                    Icons.Outlined.Delete,
+                    stringResource(R.string.delete),
+                    tint = MaterialTheme.colorScheme.error
+                )
+            }
+            }
+        }
+    }
+}
+
