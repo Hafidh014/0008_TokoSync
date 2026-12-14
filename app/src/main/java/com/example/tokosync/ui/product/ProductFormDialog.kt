@@ -57,4 +57,90 @@ fun ProductFormDialog(
         ActivityResultContracts.GetContent()
     ) { selectedPhotoUri = it }
 
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        // Judul dialog menyesuaikan mode tambah produk baru (product == null) atau edit produk
+        title = { Text(stringResource(if (product == null) R.string.add_product else R.string.edit_product)) },
+        text = {
+            // Kolom isi form dengan jarak antar elemen sesuai dimensi spacing_medium
+            Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium))) {
+                // Wadah tombol pemicu dan DropdownMenu untuk memilih kategori produk
+                Box {
+                    // Menampilkan nama kategori terpilih jika cocok dengan categoryId, atau teks default kategori
+                    Button(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            categories.firstOrNull { it.id.toString() == categoryId }?.nama_kategori
+                                ?: stringResource(R.string.category_id)
+                        )
+                    }
+
+                    // Daftar opsi kategori yang muncul saat categoryMenu bernilai true
+                    DropdownMenu(categoryMenu, { categoryMenu = false }) {
+                        categories.forEach { category ->
+                            DropdownMenuItem(
+                                text = { Text(category.nama_kategori) },
+                                // Menyimpan ID kategori yang dipilih lalu menutup dropdown
+                                onClick = {
+                                    categoryId = category.id.toString(); categoryMenu = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                // Input nama produk
+                OutlinedTextField(
+                    name,
+                    { name = it },
+                    label = { Text(stringResource(R.string.product_name)) })
+
+                // Input harga beli produk
+                OutlinedTextField(
+                    purchasePrice,
+                    { purchasePrice = it },
+                    label = { Text(stringResource(R.string.purchase_price)) })
+
+                // Input harga jual produk
+                OutlinedTextField(
+                    sellingPrice,
+                    { sellingPrice = it },
+                    label = { Text(stringResource(R.string.selling_price)) })
+
+                // Input jumlah stok awal/saat ini
+                OutlinedTextField(
+                    stock,
+                    { stock = it },
+                    label = { Text(stringResource(R.string.stock)) })
+
+                // Tombol untuk meluncurkan pemilih gambar (MIME type "image/*")
+                Button(
+                    onClick = { photoPicker.launch("image/*") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.select_photo))
+                }
+
+                // Menampilkan string URI foto jika pengguna sudah memilih gambar
+                selectedPhotoUri?.let { Text(it.toString()) }
+            }
+        },
+        confirmButton = {
+            // Mengirim seluruh data form beserta product?.id dan selectedPhotoUri ke callback onSave
+            TextButton(onClick = {
+                onSave(
+                    product?.id,
+                    categoryId,
+                    name,
+                    purchasePrice,
+                    sellingPrice,
+                    stock,
+                    selectedPhotoUri
+                )
+            }) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        // Tombol batal untuk menutup dialog tanpa menyimpan perubahan
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
 }
