@@ -17,3 +17,22 @@ data class ProfileUiState(
     val errorMessage: String? = null
 )
 
+/** ViewModel yang menghubungkan halaman profil dengan repository. */
+class ProfileViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = ProfileRepository(RetrofitClient.api(application))
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> = _uiState
+
+    init { loadProfile() }
+
+    /** Memuat data profil pengguna dari backend. */
+    fun loadProfile() {
+        viewModelScope.launch {
+            _uiState.value = ProfileUiState(isLoading = true)
+            repository.getProfile().fold(
+                { _uiState.value = ProfileUiState(user = it) },
+                { _uiState.value = ProfileUiState(errorMessage = it.message) }
+            )
+        }
+    }
+}
