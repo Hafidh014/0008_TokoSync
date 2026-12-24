@@ -30,5 +30,16 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
 
     init { loadProducts() }
 
+    /** Memuat daftar produk dari backend. */
+    fun loadProducts() {
+        viewModelScope.launch {
+            _uiState.value = ProductUiState(isLoading = true)
+            repository.getProducts().fold(
+                { _uiState.value = ProductUiState(products = it, allProducts = it) },
+                { _uiState.value = ProductUiState(errorMessage = it.message) }
+            )
+        }
+    }
+
 
 }
