@@ -157,3 +157,68 @@ fun SupplierScreen(viewModel: SupplierViewModel) {
     }
 }
 
+// Dialog form input data supplier (nama, alamat opsional, dan nomor telepon opsional)
+@Composable
+private fun SupplierFormDialog(
+    supplier: Supplier?,
+    onDismiss: () -> Unit,
+    onSave: (Int?, String, String?, String?) -> Unit
+) {
+    // State field input; diinisialisasi ulang jika `supplier` berubah (mode tambah vs edit)
+    var name by remember(supplier) { mutableStateOf(supplier?.nama_supplier.orEmpty()) }
+    var address by remember(supplier) { mutableStateOf(supplier?.alamat.orEmpty()) }
+    var phone by remember(supplier) { mutableStateOf(supplier?.no_telepon.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss, // Tutup dialog saat klik di luar area atau tombol back
+        title = {
+            // Judul berubah sesuai mode tambah (supplier == null) atau edit
+            Text(stringResource(if (supplier == null) R.string.add_supplier else R.string.edit_supplier))
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Input nama supplier
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.supplier_name)) }
+                )
+
+                // Input alamat supplier
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.address)) }
+                )
+
+                // Input nomor telepon supplier
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = { phone = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.phone)) }
+                )
+            }
+        },
+        confirmButton = {
+            // Mengirim id (jika edit), nama, serta alamat/telepon yang diubah menjadi null jika kosong/spasi saja
+            Button(onClick = {
+                onSave(
+                    supplier?.id,
+                    name,
+                    address.ifBlank { null },
+                    phone.ifBlank { null }
+                )
+            }) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+}
