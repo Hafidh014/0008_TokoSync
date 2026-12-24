@@ -189,3 +189,38 @@ fun ReportScreen(viewModel: ReportViewModel) {
         }
     }
 }
+
+// Komponen input tanggal read-only yang membuka DatePickerDialog saat ikon kalender diklik
+@Composable
+private fun DateField(label: String, value: String, onSelected: (String) -> Unit) {
+    val context = LocalContext.current
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = {}, // Dikosongkan karena input dilakukan lewat DatePickerDialog
+        readOnly = true, // Mencegah pengetikan manual langsung di text field
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        placeholder = { Text("Pilih tanggal") },
+        trailingIcon = {
+            IconButton(onClick = {
+                // Mengambil tanggal hari ini sebagai nilai awal kalender
+                val c = Calendar.getInstance()
+                DatePickerDialog(
+                    context,
+                    { _, y, m, d ->
+                        // Bulan pada DatePickerDialog berbasis 0 (Januari = 0), sehingga ditambah 1
+                        onSelected("%04d-%02d-%02d".format(y, m + 1, d))
+                    },
+                    c.get(Calendar.YEAR),
+                    c.get(Calendar.MONTH),
+                    c.get(Calendar.DAY_OF_MONTH)
+                ).show()
+            }) {
+                Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp)
+    )
+}
