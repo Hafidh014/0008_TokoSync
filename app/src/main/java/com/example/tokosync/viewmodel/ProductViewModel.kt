@@ -95,5 +95,21 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Mengunggah foto produk lalu memperbarui daftar produk. */
+    fun uploadPhoto(id: Int, photo: MultipartBody.Part) {
+        viewModelScope.launch {
+            repository.uploadProductPhoto(id, photo)
+                .onSuccess { loadProducts() }
+                .onFailure { _uiState.value = _uiState.value.copy(errorMessage = it.message) }
+        }
+    }
 
+    /** Menghapus produk dan memuat ulang data setelah berhasil. */
+    fun deleteProduct(id: Int) {
+        viewModelScope.launch {
+            repository.deleteProduct(id)
+                .onSuccess { loadProducts() }
+                .onFailure { _uiState.value = _uiState.value.copy(errorMessage = it.message) }
+        }
+    }
 }
