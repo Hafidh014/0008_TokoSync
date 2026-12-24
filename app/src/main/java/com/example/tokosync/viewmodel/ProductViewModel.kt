@@ -22,3 +22,13 @@ data class ProductUiState(
     val errorMessage: String? = null
 )
 
+/** ViewModel yang menghubungkan screen produk dengan repository. */
+class ProductViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = ProductRepository(RetrofitClient.api(application))
+    private val _uiState = MutableStateFlow(ProductUiState())
+    val uiState: StateFlow<ProductUiState> = _uiState
+
+    init { loadProducts() }
+
+
+}
