@@ -52,5 +52,48 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
+    /** Membuat produk baru atau memperbarui produk yang sudah ada. */
+    fun saveProduct(
+        id: Int?,
+        categoryId: String,
+        name: String,
+        purchasePrice: String,
+        sellingPrice: String,
+        stock: String,
+        onSuccess: (Product) -> Unit = {}
+    ) {
+        val parsedCategoryId = categoryId.toIntOrNull()
+        val parsedPurchasePrice = purchasePrice.toDoubleOrNull()
+        val parsedSellingPrice = sellingPrice.toDoubleOrNull()
+        val parsedStock = stock.toIntOrNull()
+        val error = when {
+            parsedCategoryId == null -> R.string.category_required
+            name.isBlank() -> R.string.product_name_required
+            parsedPurchasePrice == null || parsedPurchasePrice < 0 -> R.string.purchase_price_invalid
+            parsedSellingPrice == null || parsedSellingPrice < 0 -> R.string.selling_price_invalid
+            parsedStock == null || parsedStock < 0 -> R.string.stock_invalid
+            else -> null
+        }
+        if (error != null) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = getApplication<Application>().getString(error)
+            )
+            return
+        }
+        viewModelScope.launch {
+            val request = ProductRequest(
+                parsedCategoryId ?: return@launch,
+                name,
+                parsedPurchasePrice ?: return@launch,
+                parsedSellingPrice ?: return@launch,
+                parsedStock ?: return@launch
+            )
+            val result = if (id == null) repository.createProduct(request)
+            else repository.updateProduct(id, request)
+            result.onSuccess { product -> onSuccess(product); loadProducts() }
+                .onFailure { _uiState.value = _uiState.value.copy(errorMessage = it.message) }
+        }
+    }
+
 
 }
