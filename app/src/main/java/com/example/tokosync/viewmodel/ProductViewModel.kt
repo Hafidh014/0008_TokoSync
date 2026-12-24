@@ -41,5 +41,16 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Mengubah kata pencarian yang digunakan untuk menyaring produk. */
+    fun searchProducts(query: String) {
+        val allProducts = _uiState.value.allProducts
+        _uiState.value = _uiState.value.copy(
+            searchQuery = query,
+            products = allProducts.filter {
+                query.isBlank() || it.nama_produk.contains(query, ignoreCase = true)
+            }
+        )
+    }
+
 
 }
