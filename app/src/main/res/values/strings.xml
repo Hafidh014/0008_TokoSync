@@ -11,6 +11,7 @@
     <string name="login_failed">Login gagal</string>
     <string name="register">Daftar</string>
     <string name="register_title">Buat akun admin</string>
+    <string name="back_to_login">Kembali ke halaman masuk</string>
     <string name="name">Nama</string>
     <string name="registration_success">Akun berhasil dibuat. Silakan masuk.</string>
     <string name="open_register">Belum memiliki akun? Daftar</string>
@@ -102,6 +103,7 @@
     <string name="delete_supplier_title">Hapus supplier</string>
     <string name="delete_supplier_message">Apakah Anda yakin ingin menghapus supplier ini?</string>
     <string name="purchase_empty">Belum ada pembelian</string>
+    <string name="purchase_empty_subtitle">Belum ada data pembelian stok. Ketuk "+ Tambah pembelian" untuk mencatat transaksi baru.</string>
     <string name="purchase_error">Pembelian gagal dimuat</string>
     <string name="search_purchase">Cari pembelian</string>
     <string name="add_purchase">Tambah pembelian</string>

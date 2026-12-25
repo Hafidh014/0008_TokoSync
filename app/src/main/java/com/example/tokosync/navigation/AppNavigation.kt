@@ -1,11 +1,13 @@
 package com.example.tokosync.navigation
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
@@ -91,30 +93,41 @@ private fun MainNavigation(onLogout: () -> Unit) {
 
             // Item 5: Menu tambahan ("Lainnya") yang menampung rute sekunder
             NavigationBarItem(
-                // Tetap terlihat aktif jika pengguna sedang berada di salah satu rute menu "Lainnya"
-                selected = current in setOf(
+                // Aktif saat rute sekunder sedang dibuka atau menu sedang ditampilkan.
+                selected = moreExpanded || current in setOf(
                     Route.Categories,
                     Route.Suppliers,
                     Route.Reports,
                     Route.Profile
                 ),
                 onClick = { moreExpanded = true },
-                icon = { Icon(Icons.Outlined.MoreHoriz, null) },
-                label = { Text("Lainnya", maxLines = 1) })
-        }
-
-        // Daftar pilihan menu lanjutan yang muncul saat tombol "Lainnya" ditekan
-        DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-            listOf(
-                Route.Categories to R.string.categories,
-                Route.Suppliers to R.string.suppliers,
-                Route.Reports to R.string.reports,
-                Route.Profile to R.string.profile
-            ).forEach { (route, label) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    onClick = { moreExpanded = false; go(route) })
-            }
+                icon = {
+                    // Anchor menu berada pada slot navigasi paling kanan, bukan di awal NavigationBar.
+                    Box(
+                        modifier = Modifier.size(width = 72.dp, height = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Outlined.MoreHoriz, null)
+                        DropdownMenu(
+                            expanded = moreExpanded,
+                            onDismissRequest = { moreExpanded = false }
+                        ) {
+                            listOf(
+                                Route.Categories to R.string.categories,
+                                Route.Suppliers to R.string.suppliers,
+                                Route.Reports to R.string.reports,
+                                Route.Profile to R.string.profile
+                            ).forEach { (route, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(label)) },
+                                    onClick = { moreExpanded = false; go(route) }
+                                )
+                            }
+                        }
+                    }
+                },
+                label = { Text("Lainnya", maxLines = 1) }
+            )
         }
     }) { padding ->
         // Wadah konten layar yang berpindah sesuai rute aktif; padding mencegah konten tertutup bottomBar
