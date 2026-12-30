@@ -14,9 +14,19 @@ class AuthRepository(
 ) {
     /** Melakukan login dan menyimpan token autentikasi. */
     suspend fun login(email: String, password: String): Result<Unit> = runCatching {
-        val response = api.login(LoginRequest(email, password))
-        val data = response.data ?: error(response.message ?: "Login gagal")
-        tokens.save(data.accessToken, data.refreshToken)
+        try {
+            val response = api.login(LoginRequest(email.trim(), password))
+            val data = response.data ?: error(response.message ?: "Login gagal")
+            tokens.save(data.accessToken, data.refreshToken)
+        } catch (exception: HttpException) {
+            val responseMessage = exception.response()?.errorBody()?.string()?.let { body ->
+                runCatching { JSONObject(body).optString("message") }.getOrNull()
+            }.orEmpty()
+            val message = responseMessage.ifBlank {
+                if (exception.code() == 401) "Email atau password salah" else "Login gagal (${exception.code()})"
+            }
+            error(message)
+        }
     }
 
     /** Membuat akun admin baru. */
