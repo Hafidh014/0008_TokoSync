@@ -3,11 +3,13 @@ package com.example.tokosync.ui.auth
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -21,7 +23,8 @@ import com.example.tokosync.R
 fun RegisterScreen(
     isLoading: Boolean,
     errorMessage: String?,
-    onRegister: (String, String, String) -> Unit
+    onRegister: (String, String, String) -> Unit,
+    onBack: () -> Unit
 ) {
     // State lokal untuk menyimpan input nama, email, dan password dari pengguna
     var name by remember { mutableStateOf("") }
@@ -32,6 +35,16 @@ fun RegisterScreen(
     Column(Modifier
         .fillMaxSize()
         .padding(24.dp), verticalArrangement = Arrangement.Center) {
+
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier.align(Alignment.Start)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                contentDescription = stringResource(R.string.back_to_login)
+            )
+        }
 
         // Judul halaman registrasi
         Text(

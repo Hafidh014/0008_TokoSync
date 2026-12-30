@@ -1,5 +1,6 @@
 package com.example.tokosync.ui.purchase
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,8 +8,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.tokosync.R
 import com.example.tokosync.data.model.Purchase
@@ -38,6 +42,7 @@ fun PurchaseScreen(
     Column(
         Modifier
             .fillMaxSize()
+            .background(Color(0xFFF8F9FA))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -66,7 +71,13 @@ fun PurchaseScreen(
             label = { Text(stringResource(R.string.search_purchase)) },
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = Color(0xFFE0E0E0),
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = Color.White
+            )
         )
 
         // Percabangan konten daftar sesuai status loading, error, kosong, atau ada data
@@ -82,10 +93,36 @@ fun PurchaseScreen(
             )
 
             // Data kosong setelah dimuat/difilter: tampilkan tampilan kosong (empty state)
-            state.purchases.isEmpty() -> EmptyState(
-                stringResource(R.string.purchase_empty),
-                Modifier.weight(1f)
-            )
+            state.purchases.isEmpty() -> Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.ShoppingCart,
+                        contentDescription = null,
+                        modifier = Modifier.size(52.dp),
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                    )
+                    Text(
+                        text = stringResource(R.string.purchase_empty),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.purchase_empty_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
 
             // Data tersedia: tampilkan daftar scrollable menggunakan LazyColumn
             else -> LazyColumn(
