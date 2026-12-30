@@ -34,7 +34,7 @@ fun SaleFormDialog(
     val items = remember(initial) {
         mutableStateListOf<SaleItem>().also { list ->
             initial?.details?.forEach { detail ->
-                list.add(SaleItem(detail.product_id, detail.jumlah))
+                list.add(SaleItem(detail.product_id, detail.jumlah, detail.harga_jual))
             }
         }
     }
@@ -126,9 +126,12 @@ fun SaleFormDialog(
                 FilledTonalButton(onClick = {
                     val qty = quantity.toIntOrNull()
                     if (product != null && qty != null && qty > 0 && qty <= product!!.stok && items.none { it.product_id == product!!.id }) {
-                        items.add(SaleItem(product!!.id, qty)) // Tambahkan item ke keranjang
-                        product = null // Reset produk terpilih
-                        quantity = "" // Reset input jumlah
+                        val sellingPrice = product!!.harga_jual.toDoubleOrNull()
+                        if (sellingPrice != null && sellingPrice > 0.0) {
+                            items.add(SaleItem(product!!.id, qty, sellingPrice)) // Tambahkan item dengan harga jual produk
+                            product = null // Reset produk terpilih
+                            quantity = "" // Reset input jumlah
+                        }
                     }
                 }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.add_item))
@@ -189,3 +192,4 @@ fun SaleFormDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
+
