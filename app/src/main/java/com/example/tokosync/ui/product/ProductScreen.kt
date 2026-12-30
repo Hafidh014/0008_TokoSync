@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -81,35 +82,42 @@ fun ProductScreen(viewModel: ProductViewModel, categoryViewModel: CategoryViewMo
             shape = RoundedCornerShape(12.dp)
         )
 
-        // Memilih tampilan area utama berdasarkan kondisi state produk
-        when {
-            // Menampilkan skeleton loading saat data produk sedang diambil
-            state.isLoading -> LoadingSkeleton(Modifier.weight(1f))
-
-            // Menampilkan layar error dengan aksi muat ulang jika terjadi kegagalan
-            state.errorMessage != null -> ErrorState(
-                state.errorMessage ?: stringResource(R.string.product_error),
-                viewModel::loadProducts,
-                Modifier.weight(1f)
-            )
-
-            // Menampilkan tampilan kosong jika tidak ada produk yang cocok atau tersimpan
-            state.products.isEmpty() -> EmptyState(
-                stringResource(R.string.product_empty),
-                Modifier.weight(1f)
-            )
-
-            // Menampilkan daftar produk yang dapat di-scroll secara vertikal
-            else -> LazyColumn(
-                Modifier.weight(1f),
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = viewModel::refreshProducts,
+            modifier = Modifier.weight(1f)
+        ) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                items(state.products) { product ->
-                    ProductItem(
-                        product,
-                        { deleteProductId = product.id },
-                        { selectedProduct = product; showForm = true })
+                when {
+                    state.isLoading && state.products.isEmpty() -> item {
+                        LoadingSkeleton(Modifier.fillParentMaxSize())
+                    }
+
+                    state.errorMessage != null -> item {
+                        ErrorState(
+                            state.errorMessage ?: stringResource(R.string.product_error),
+                            viewModel::loadProducts,
+                            Modifier.fillParentMaxSize()
+                        )
+                    }
+
+                    state.products.isEmpty() -> item {
+                        EmptyState(
+                            stringResource(R.string.product_empty),
+                            Modifier.fillParentMaxSize()
+                        )
+                    }
+
+                    else -> items(state.products) { product ->
+                        ProductItem(
+                            product,
+                            { deleteProductId = product.id },
+                            { selectedProduct = product; showForm = true })
+                    }
                 }
             }
         }

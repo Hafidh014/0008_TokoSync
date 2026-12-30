@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 /** Menyimpan state tampilan produk dan kata pencarian pengguna. */
 data class ProductUiState(
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val products: List<Product> = emptyList(),
     val allProducts: List<Product> = emptyList(),
     val searchQuery: String = "",
@@ -37,6 +38,34 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
             repository.getProducts().fold(
                 { _uiState.value = ProductUiState(products = it, allProducts = it) },
                 { _uiState.value = ProductUiState(errorMessage = it.message) }
+            )
+        }
+    }
+
+    /** Memuat ulang daftar produk tanpa mengosongkan daftar yang sedang ditampilkan. */
+    fun refreshProducts() {
+        if (_uiState.value.isRefreshing) return
+        _uiState.value = _uiState.value.copy(isRefreshing = true, errorMessage = null)
+        viewModelScope.launch {
+            repository.getProducts().fold(
+                { refreshedProducts ->
+                    val currentState = _uiState.value
+                    _uiState.value = currentState.copy(
+                        isRefreshing = false,
+                        products = refreshedProducts.filter {
+                            currentState.searchQuery.isBlank() ||
+                                it.nama_produk.contains(currentState.searchQuery, ignoreCase = true)
+                        },
+                        allProducts = refreshedProducts,
+                        errorMessage = null
+                    )
+                },
+                { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isRefreshing = false,
+                        errorMessage = error.message
+                    )
+                }
             )
         }
     }
