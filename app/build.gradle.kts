@@ -3,6 +3,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val apiBaseUrl = providers.gradleProperty("tokoSyncApiUrl")
+    .orElse(providers.environmentVariable("TOKOSYNC_API_URL"))
+    .orElse("http://10.0.2.2:3000/api/")
+    .get()
+    .let { if (it.endsWith("/")) it else "$it/" }
+
 android {
     namespace = "com.example.tokosync"
     compileSdk {
@@ -21,13 +27,13 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://10.69.5.156:3000/api/\"")
+            buildConfigField("String", "BASE_URL", "\"$apiBaseUrl\"")
         }
         release {
             optimization {
                 enable = false
             }
-            buildConfigField("String", "BASE_URL", "\"http://10.69.5.156:3000/api/\"")
+            buildConfigField("String", "BASE_URL", "\"$apiBaseUrl\"")
         }
     }
     compileOptions {
