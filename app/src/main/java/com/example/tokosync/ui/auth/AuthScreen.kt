@@ -34,7 +34,12 @@ fun AuthScreen(viewModel: AuthViewModel) {
     // Wadah utama penuh layar untuk menengahkan konten autentikasi
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         // Menampilkan RegisterScreen saat showRegister bernilai true, atau LoginScreen beserta pesan sukses bila false
-        if (showRegister) RegisterScreen(state.isLoading, state.errorMessage, viewModel::register)
+        if (showRegister) RegisterScreen(
+            isLoading = state.isLoading,
+            errorMessage = state.errorMessage,
+            onRegister = viewModel::register,
+            onBack = { showRegister = false }
+        )
         else Column(Modifier.fillMaxSize()) {
             // Banner informasi registrasi berhasil hanya muncul jika registrationSuccess bernilai true
             if (registrationSuccess) Surface(
